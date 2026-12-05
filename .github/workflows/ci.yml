@@ -1,0 +1,64 @@
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: windows-latest
+
+    steps:
+      # Checkout
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # .NET SDK
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      # Restore dependencies
+      - name: Restore dependencies
+        run: dotnet restore Noctave.slnx
+
+      # Build all projects (App, Engine, Game, Platform, UI, Tests, Benchmarks)
+      - name: Build solution
+        run: dotnet build Noctave.slnx --configuration Release --no-restore
+
+      # Run automated tests
+      - name: Run tests
+        run: >
+          dotnet test tests/Noctave.Tests/Noctave.Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      # Upload test results
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noctave-test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+          retention-days: 14
