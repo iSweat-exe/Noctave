@@ -5,8 +5,8 @@
 <h1 align="center">Noctave v0.1.0</h1>
 
 <p align="center">
-  <a href="https://github.com/USERNAME/REPOSITORY/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/USERNAME/REPOSITORY/actions/workflows/ci.yml/badge.svg">
+  <a href="https://github.com/iSweat-exe/Noctave/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/iSweat-exe/Noctave/actions/workflows/ci.yml/badge.svg">
   </a>
   <a href="LICENSE">
     <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg">
