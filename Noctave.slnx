@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Noctave.Benchmarks/Noctave.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Noctave.App/Noctave.App.csproj" />
+    <Project Path="src/Noctave.Engine/Noctave.Engine.csproj" />
+    <Project Path="src/Noctave.Game/Noctave.Game.csproj" />
+    <Project Path="src/Noctave.Platform/Noctave.Platform.csproj" />
+    <Project Path="src/Noctave.UI/Noctave.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Noctave.Tests/Noctave.Tests.csproj" />
+  </Folder>
+</Solution>
