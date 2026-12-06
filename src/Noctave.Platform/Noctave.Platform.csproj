@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="SDL3-CS" Version="3.4.20" />
     <PackageReference Include="SDL3-CS.Windows" Version="3.4.20" />
+    <PackageReference Include="SDL3-CS.Windows.Image" Version="3.4.8.1" />
   </ItemGroup>
 
 </Project>
