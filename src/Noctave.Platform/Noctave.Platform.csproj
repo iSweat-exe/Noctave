@@ -1,15 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="SDL3-CS" Version="3.4.20" />
-    <PackageReference Include="SDL3-CS.Windows" Version="3.4.20" />
-    <PackageReference Include="SDL3-CS.Windows.Image" Version="3.4.8.1" />
+    <ProjectReference Include="..\Noctave.Engine\Noctave.Engine.csproj" />
+    <PackageReference Include="NAudio.Midi" Version="2.2.1" />
   </ItemGroup>
 
 </Project>
