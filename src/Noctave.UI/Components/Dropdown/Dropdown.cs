@@ -96,6 +96,14 @@ public sealed class Dropdown : UIElement
         var body = new RectF(Rect.X, Rect.Y, Rect.W, Rect.H - 4);
         r.RoundRect(new RectF(Rect.X, Rect.Y + 4, Rect.W, Rect.H - 4), 14, shadow);
         r.RoundRect(body, 14, Colors.TopBar);
+        if (Label.Length == 0)
+        {
+            // Bare variant (no label chip): value 19 px + chevron on a raised field.
+            r.RoundRect(body, 14, Colors.PanelRaised, border, 2);
+            r.Text(SelectedText, new RectF(body.X + 24, body.Y, body.W - 70, body.H), 19, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle, true);
+            Icons.Draw(r, open ? Icon.ChevronUp : Icon.ChevronDown, body.Right - 36, body.CenterY - 9, 18, Colors.Ink);
+            return;
+        }
         float chipW = r.MeasureText(Label, 14, FontWeight.Black) + 24;
         r.PushClip(new RectF(body.X, body.Y, chipW, body.H));
         r.RoundRect(body, 14, Colors.PanelRaised);

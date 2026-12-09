@@ -28,17 +28,17 @@ public sealed class CalibrationScreen : Screen
         _next = next;
         _keys = Root.Content.Add(new PianoKeyboard
         {
-            Bounds = new RectF(260 + 6, 640, 1388, 200), Layout = new PianoLayout(21, 108), Playable = true, DrawBed = true,
+            Bounds = new RectF(260 + 6, 541, 1388, 200), Layout = new PianoLayout(21, 108), Playable = true, DrawBed = true,
             TopLineThickness = 5, ShowLabels = false,
         });
         _keys.NoteDown = midi => Press(midi);
         var secondary = ButtonStyle.Action(Colors.TopBar, Colors.Border, Colors.Ink);
         secondary.Radius = 16; secondary.Border = Colors.Border; secondary.BorderWidth = 2; secondary.BandHeight = 0; secondary.Content = ButtonContent.Horizontal;
         secondary.LabelSize = 15;
-        _again = Root.Content.Add(new Button { Label = "RECOMMENCER", Style = secondary, Bounds = new RectF(660, 920, 240, 56), Clicked = Reset });
-        _recal = Root.Content.Add(new Button { Label = "RECALIBRER", Style = secondary, Bounds = new RectF(660, 920, 240, 56), Clicked = Reset });
-        _confirm = Root.Content.Add(new Button { Label = "CONFIRMER LA CALIBRATION", Style = ConfirmStyle(), Bounds = new RectF(920, 920, 360, 56), Clicked = Confirm });
-        _start = Root.Content.Add(new Button { Label = "COMMENCER", Style = ConfirmStyle(), Bounds = new RectF(920, 920, 360, 56), Clicked = Begin });
+        _again = Root.Content.Add(new Button { Label = "RECOMMENCER", Style = secondary, Bounds = new RectF(652, 812, 240, 60), Clicked = Reset });
+        _recal = Root.Content.Add(new Button { Label = "RECALIBRER", Style = secondary, Bounds = new RectF(652, 812, 240, 60), Clicked = Reset });
+        _confirm = Root.Content.Add(new Button { Label = "CONFIRMER LA CALIBRATION", Style = ConfirmStyle(), Bounds = new RectF(908, 812, 360, 60), Clicked = Confirm });
+        _start = Root.Content.Add(new Button { Label = "COMMENCER", Style = ConfirmStyle(), Bounds = new RectF(908, 812, 360, 60), Clicked = Begin });
         _start.FillOverride = Colors.Green;
     }
 
@@ -94,8 +94,8 @@ public sealed class CalibrationScreen : Screen
         _confirm.Visible = !_confirmed && done;
         _recal.Visible = _confirmed;
         _start.Visible = _confirmed;
-        _again.Bounds = new RectF(660, 920, 240, 56);
-        _confirm.Bounds = new RectF(920, 920, 360, 56);
+        _again.Bounds = new RectF(652, 812, 240, 60);
+        _confirm.Bounds = new RectF(908, 812, 360, 60);
         _confirm.Disabled = !done;
         _flash = MathF.Max(0, _flash - ctx.Dt * 3);
 
@@ -105,24 +105,24 @@ public sealed class CalibrationScreen : Screen
     public override void Draw(Renderer2D r, UIContext ctx)
     {
         r.Rect(new RectF(0, 0, 1920, 1080), Colors.TopBar);
-        r.Text("Noctave", new RectF(48, 30, 300, 48), 32, FontWeight.Black, Colors.Green, HAlign.Left, VAlign.Middle);
+        r.Text("Noctave", new RectF(48, 34, 300, 48), 32, FontWeight.Black, Colors.Green, HAlign.Left, VAlign.Middle);
 
         bool connected = App.Midi.State == MidiConnectionState.Connected;
         string status = connected ? $"Piano MIDI connecté · {App.Midi.DeviceName}" : "Aucun piano MIDI détecté";
         float cw = r.MeasureText(status, 15, FontWeight.ExtraBold) + 18 + 20 + 10 + 4;
-        var chip = new RectF(1920 - 48 - cw, 36, cw, 44);
+        var chip = new RectF(1920 - 48 - cw, 36, cw, 48);
         r.RoundRect(chip, 14, Color.Transparent, Colors.Border, 2);
         r.Circle(chip.X + 18 + 5, chip.CenterY, 5, connected ? Colors.Green : Colors.Orange);
         r.Text(status, new RectF(chip.X + 38, chip.Y, chip.W - 40, chip.H), 15, FontWeight.ExtraBold, Colors.Ink, HAlign.Left, VAlign.Middle);
 
-        r.Text("Réglons ton piano", new RectF(260, 120, 1400, 58), 48, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+        r.Text("Réglons ton piano", new RectF(260, 205, 1400, 58), 48, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
         r.Text("Deux notes suffisent pour détecter sa taille. L’écran de jeu s’adaptera tout seul.",
-            new RectF(260, 184, 1400, 30), 19, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
+            new RectF(260, 268, 1400, 28), 19, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
 
         var nt = App.Settings.Notation;
         var step = _session.Current;
-        DrawStep(r, 0, "1", "Touche la plus à droite", _session.High is { } h ? NoteNames.LabelWithOctave(h, nt) : "En attente…", step == CalibrationSession.Step.High, _session.High is not null);
-        DrawStep(r, 1, "2", "Touche la plus à gauche", _session.Low is { } l ? NoteNames.LabelWithOctave(l, nt) : "En attente…", step == CalibrationSession.Step.Low, _session.Low is not null);
+        DrawStep(r, 0, "1", "Touche la plus à droite", _session.High is { } h ? NoteNames.LabelWithOctave(h, nt) : "En attente", step == CalibrationSession.Step.High, _session.High is not null);
+        DrawStep(r, 1, "2", "Touche la plus à gauche", _session.Low is { } l ? NoteNames.LabelWithOctave(l, nt) : "En attente", step == CalibrationSession.Step.Low, _session.Low is not null);
         string size = _session.Result is { } res ? $"{res.Size} touches" : _confirmed && App.Piano is { } p ? $"{p.Size} touches" : "—";
         DrawStep(r, 2, "3", "Taille détectée", size, step == CalibrationSession.Step.Done && !_confirmed, _confirmed);
 
@@ -132,28 +132,28 @@ public sealed class CalibrationScreen : Screen
             title = "Piano calibré";
             sub = App.Piano is { } cp ? $"Clavier de {cp.Size} touches : de {cp.Describe(nt)}." : "";
         }
-        else if (step == CalibrationSession.Step.High) { title = "Joue la touche la plus à droite"; sub = "Appuie sur la dernière touche aiguë de ton piano."; }
-        else if (step == CalibrationSession.Step.Low) { title = "Joue maintenant la touche la plus à gauche"; sub = "Appuie sur la première touche grave de ton piano."; }
+        else if (step == CalibrationSession.Step.High) { title = "Appuie sur la touche la plus à droite →"; sub = "Joue la note la plus aiguë de ton clavier."; }
+        else if (step == CalibrationSession.Step.Low) { title = "Appuie sur la touche la plus à gauche ←"; sub = "Joue la note la plus grave de ton clavier."; }
         else { title = $"{_session.Result!.Size} touches détectées"; sub = "Confirme pour enregistrer cette taille de clavier."; }
-        r.Text(title, new RectF(260, 400, 1400, 36), 28, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
-        r.Text(sub, new RectF(260, 440, 1400, 24), 17, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
+        r.Text(title, new RectF(260, 412, 1400, 36), 28, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+        r.Text(sub, new RectF(260, 453, 1400, 24), 17, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
         if (_session.Error.Length > 0 && !_confirmed)
-            r.Text(_session.Error, new RectF(260, 480, 1400, 22), 15, FontWeight.ExtraBold, ColorUtil.Hex("#ff9c9c"), HAlign.Center, VAlign.Middle);
+            r.Text(_session.Error, new RectF(260, 488, 1400, 22), 15, FontWeight.ExtraBold, ColorUtil.Hex("#ff9c9c"), HAlign.Center, VAlign.Middle);
 
         base.Draw(r, ctx);
-        r.Text("Clique sur ce clavier pour simuler la touche jouée si aucun piano n’est branché.", new RectF(260, 868, 1400, 22), 14, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
+        r.Text("Maquette : clique sur ce clavier pour simuler la touche jouée sur ton piano.", new RectF(260, 769, 1400, 22), 14, FontWeight.Bold, Colors.InkMuted, HAlign.Center, VAlign.Middle);
     }
 
     private void DrawStep(Renderer2D r, int index, string num, string caption, string value, bool active, bool done)
     {
         float w = (1400 - 24) / 3f;
-        var box = new RectF(260 + index * (w + 12), 240, w, 72);
+        var box = new RectF(260 + index * (w + 12), 317, w, 70);
         var border = done ? Colors.Green : active ? Colors.Blue : Colors.Border;
-        var fill = done ? Colors.Alpha(Colors.Green, 0.12f) : active ? Colors.Alpha(Colors.Blue, 0.12f) : Color.Transparent;
-        r.RoundRect(box, 16, fill, border, 2);
-        r.RoundRect(new RectF(box.X + 14, box.CenterY - 14, 28, 28), 8, Colors.TopBar);
-        r.Text(num, new RectF(box.X + 14, box.CenterY - 14, 28, 28), 14, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
-        r.Text(caption, new RectF(box.X + 52, box.Y + 10, box.W - 60, 22), 14, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
-        r.Text(value, new RectF(box.X + 52, box.Y + 34, box.W - 60, 28), 17, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
+        var fill = done ? Colors.Alpha(Colors.Green, 0.12f) : active ? Colors.PanelRaised : Color.Transparent;
+        r.RoundRect(box, 14, fill, border, 2);
+        r.RoundRect(new RectF(box.X + 16, box.CenterY - 14, 28, 28), 8, Colors.PanelDeep);
+        r.Text(num, new RectF(box.X + 16, box.CenterY - 14, 28, 28), 14, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+        r.Text(caption, new RectF(box.X + 54, box.Y + 12, box.W - 60, 20), 14, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
+        r.Text(value, new RectF(box.X + 54, box.Y + 33, box.W - 60, 24), 17, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
     }
 }
