@@ -131,7 +131,7 @@ public static class SkinHud
             case "Counts":
             {
                 float fs = box.H * 0.15f;
-                var rows = new (string label, int v, Color c)[] { ("Parfait", s.Perfect, Colors.GreenBright), ("Bien", s.Good, Colors.Blue), ("Raté", s.Miss, Colors.Red) };
+                var rows = new (string label, int v, Color c)[] { ("Parfait", s.Perfect, Colors.Blue), ("Bien", s.Good, Colors.GreenBright), ("Raté", s.Miss, Colors.RedSoft) };
                 for (int i = 0; i < rows.Length; i++)
                 {
                     var row = new RectF(box.X, box.Y + i * box.H / 3f, box.W, box.H / 3f);

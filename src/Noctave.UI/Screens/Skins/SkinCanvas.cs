@@ -20,6 +20,8 @@ public sealed class SkinCanvas : UIElement
     public SkinDefinition? Skin { get; set; }
     public SkinElement? Selected { get; set; }
     public bool ReadOnly { get; set; }
+    /// <summary>Snap to a 10 px grid while dragging (Alt temporarily disables it).</summary>
+    public bool Magnet { get; set; } = true;
     public Action? Edited { get; set; }
     public Action<SkinElement?>? SelectionChanged { get; set; }
     public override bool Interactive => true;
@@ -65,7 +67,7 @@ public sealed class SkinCanvas : UIElement
         if (_dragging is null) return;
         var p = ToCanvas(ctx.Mouse);
         float dx = p.X - _grab.X, dy = p.Y - _grab.Y;
-        bool snap = !ctx.Input.Alt;
+        bool snap = Magnet && !ctx.Input.Alt;
         if (_resizing)
         {
             _dragging.W = Snap(MathF.Max(8, _start.w + dx), snap);
@@ -79,7 +81,7 @@ public sealed class SkinCanvas : UIElement
         Edited?.Invoke();
     }
 
-    private static float Snap(float v, bool on) => on ? MathF.Round(v / 2f) * 2f : v;
+    private static float Snap(float v, bool on) => on ? MathF.Round(v / 10f) * 10f : v;
 
     public override void OnPointerUp(UIContext ctx) { _dragging = null; _resizing = false; }
 

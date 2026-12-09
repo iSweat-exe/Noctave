@@ -6,7 +6,7 @@ public enum Icon
 {
     Gear, Home, Note, Trophy, Heart, Star, Play, Pause, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
     Search, Midi, Clock, Users, Check, Close, Target, Palette, Power, Sliders, Volume, Piano, Gamepad,
-    Monitor, Globe, Keyboard, Dice, Repeat, Download, Eye,
+    Monitor, Globe, Keyboard, Dice, Repeat, Download, Eye, Trash, Copy,
 }
 
 /// <summary>
@@ -139,6 +139,15 @@ public static class Icons
                 Arc(0.5f, 0.5f, 0.34f, -150, 100, 0.1f); Poly((0.68f, 0.06f), (0.92f, 0.3f), (0.64f, 0.34f));
                 break;
             case Icon.Download: Ln(0.5f, 0.1f, 0.5f, 0.62f, 0.12f); Poly((0.24f, 0.46f), (0.76f, 0.46f), (0.5f, 0.76f)); Box(0.14f, 0.84f, 0.72f, 0.09f, 0.03f); break;
+            case Icon.Trash:
+                Ln(0.18f, 0.26f, 0.82f, 0.26f, 0.1f); Ln(0.4f, 0.14f, 0.6f, 0.14f, 0.1f);
+                Ln(0.27f, 0.32f, 0.31f, 0.86f, 0.1f); Ln(0.73f, 0.32f, 0.69f, 0.86f, 0.1f); Ln(0.31f, 0.86f, 0.69f, 0.86f, 0.1f);
+                Ln(0.43f, 0.42f, 0.44f, 0.74f, 0.08f); Ln(0.57f, 0.42f, 0.56f, 0.74f, 0.08f);
+                break;
+            case Icon.Copy:
+                Ln(0.14f, 0.32f, 0.62f, 0.32f, 0.1f); Ln(0.14f, 0.32f, 0.14f, 0.86f, 0.1f); Ln(0.14f, 0.86f, 0.62f, 0.86f, 0.1f); Ln(0.62f, 0.32f, 0.62f, 0.86f, 0.1f);
+                Ln(0.36f, 0.14f, 0.86f, 0.14f, 0.1f); Ln(0.86f, 0.14f, 0.86f, 0.68f, 0.1f); Ln(0.36f, 0.14f, 0.36f, 0.3f, 0.1f); Ln(0.7f, 0.68f, 0.86f, 0.68f, 0.1f);
+                break;
             case Icon.Eye: Arc(0.5f, 0.78f, 0.5f, 225, 315, 0.1f); Arc(0.5f, 0.22f, 0.5f, 45, 135, 0.1f); Disc(0.5f, 0.5f, 0.16f); break;
         }
     }
