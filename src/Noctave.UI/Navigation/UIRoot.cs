@@ -94,6 +94,11 @@ public sealed class UIRoot
         if (ctx.TooltipText is { } tip) DrawTooltip(r, ctx, tip);
     }
 
+    public void DrawTooltipOnly(Renderer2D r, UIContext ctx)
+    {
+        if (ctx.TooltipText is { } tip) DrawTooltip(r, ctx, tip);
+    }
+
     private static void DrawTooltip(Renderer2D r, UIContext ctx, string text)
     {
         float w = r.MeasureText(text, 14, Noctave.Framework.Text.FontWeight.ExtraBold) + 24;

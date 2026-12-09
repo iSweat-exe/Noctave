@@ -29,4 +29,13 @@ public abstract class Screen
     {
         Root.Draw(r, ctx);
     }
+
+    /// <summary>For screens that interleave their own drawing with the element tree.</summary>
+    protected void DrawContentOnly(Renderer2D r, UIContext ctx) => Root.Content.Draw(r, ctx);
+
+    protected void DrawOverlayOnly(Renderer2D r, UIContext ctx)
+    {
+        Root.Overlay.Draw(r, ctx);
+        Root.DrawTooltipOnly(r, ctx);
+    }
 }
