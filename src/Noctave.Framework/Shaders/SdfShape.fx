@@ -57,6 +57,26 @@ float RoundRectSdf(float2 p, float2 halfSize, float radius)
 
 float4 MainPS(VSOutput input) : COLOR0
 {
+    // All derivative instructions are evaluated before any branch: fwidth() inside divergent control flow is illegal in HLSL.
+    float2 p = input.Local;
+    p.x -= input.Params.x * p.y;
+
+    float2 halfSize = input.Size.xy;
+    float radius = min(input.Size.z, min(halfSize.x, halfSize.y));
+    float borderWidth = input.Size.w;
+    float bandHeight = input.Params.z;
+
+    float d = RoundRectSdf(p, halfSize, radius);
+    float aa = max(fwidth(d), 0.0001);
+    float coverage = saturate(0.5 - d / aa);
+
+    float py = max(fwidth(p.y), 0.0001);
+    float bandMask = saturate(0.5 + (p.y - (halfSize.y - bandHeight)) / py) * step(0.0001, bandHeight);
+
+    float inner = RoundRectSdf(p, halfSize - borderWidth, max(radius - borderWidth, 0.0));
+    float innerAa = max(fwidth(inner), 0.0001);
+    float borderMask = saturate(0.5 + inner / innerAa) * step(0.0001, borderWidth);
+
     float type = input.Params.y;
     float4 color = input.Fill;
 
@@ -76,32 +96,8 @@ float4 MainPS(VSOutput input) : COLOR0
     }
 
     // type 0: rounded rectangle, optionally skewed (parallelogram), with border and bottom band.
-    float2 p = input.Local;
-    p.x -= input.Params.x * p.y;
-
-    float2 halfSize = input.Size.xy;
-    float radius = min(input.Size.z, min(halfSize.x, halfSize.y));
-    float borderWidth = input.Size.w;
-    float bandHeight = input.Params.z;
-
-    float d = RoundRectSdf(p, halfSize, radius);
-    float aa = max(fwidth(d), 0.0001);
-    float coverage = saturate(0.5 - d / aa);
-
-    if (bandHeight > 0.0)
-    {
-        float py = max(fwidth(p.y), 0.0001);
-        float bandMask = saturate(0.5 + (p.y - (halfSize.y - bandHeight)) / py);
-        color = lerp(color, input.Band, bandMask * input.Band.a);
-    }
-
-    if (borderWidth > 0.0)
-    {
-        float inner = RoundRectSdf(p, halfSize - borderWidth, max(radius - borderWidth, 0.0));
-        float innerAa = max(fwidth(inner), 0.0001);
-        float borderMask = saturate(0.5 + inner / innerAa);
-        color = lerp(color, input.Border, borderMask * input.Border.a);
-    }
+    color = lerp(color, input.Band, bandMask * input.Band.a);
+    color = lerp(color, input.Border, borderMask * input.Border.a);
 
     float alpha = color.a * coverage;
     return float4(color.rgb * alpha, alpha);
