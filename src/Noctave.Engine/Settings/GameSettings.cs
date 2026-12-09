@@ -25,8 +25,8 @@ public sealed class GameSettings
     public int DefaultSpeedPercent { get; set; } = 100;
     public HandMode DefaultHands { get; set; } = HandMode.Both;
     public NoteNotation Notation { get; set; } = NoteNotation.French;
-    public bool ShowNoteNames { get; set; } = true;
-    public bool WaitForNote { get; set; } = true;
+    public bool ShowNoteNames { get; set; }
+    public bool WaitForNote { get; set; }
     public bool LoopByDefault { get; set; }
     /// <summary>Audio + input latency compensation, in milliseconds (can be negative).</summary>
     public int InputOffsetMs { get; set; }

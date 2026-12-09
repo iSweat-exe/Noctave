@@ -5,4 +5,8 @@
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noctave.Tests" />
+  </ItemGroup>
+
 </Project>

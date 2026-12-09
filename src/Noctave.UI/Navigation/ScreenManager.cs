@@ -10,8 +10,6 @@ public sealed class ScreenManager
 {
     private readonly Stack<Screen> _stack = new();
     private Screen? _outgoing;
-    private Screen? _pending;
-    private bool _pendingPop;
     private readonly UIAnimation _t = new(1);
     private float _slide = 1;
 

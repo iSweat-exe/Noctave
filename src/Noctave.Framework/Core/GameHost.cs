@@ -46,6 +46,9 @@ public abstract class GameHost : Game
     public bool VSync => _graphics.SynchronizeWithVerticalRetrace;
     public bool IsFullscreen => _graphics.IsFullScreen;
 
+    /// <summary>Colour of the bars around the 16:9 virtual canvas.</summary>
+    protected virtual Color LetterboxColor => Color.Black;
+
     /// <summary>Directory containing the Nunito TTF files.</summary>
     protected virtual string FontDirectory => Path.Combine(AppContext.BaseDirectory, "assets", "fonts");
 
@@ -107,7 +110,7 @@ public abstract class GameHost : Game
     {
         _stats.Add(gameTime.ElapsedGameTime.TotalSeconds);
         var r = Renderer;
-        r.Begin(Color.Black);
+        r.Begin(LetterboxColor);
         DrawApp(r);
         r.End();
         base.Draw(gameTime);

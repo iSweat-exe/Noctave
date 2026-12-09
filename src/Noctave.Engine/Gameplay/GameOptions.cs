@@ -15,8 +15,8 @@ public sealed class GameOptions
     public bool Loop { get; set; }
     public int LoopStartBar { get; set; } = 1;
     public int LoopEndBar { get; set; } = 4;
-    public bool ShowNames { get; set; } = true;
-    public bool Wait { get; set; } = true;
+    public bool ShowNames { get; set; }
+    public bool Wait { get; set; }
     public bool Metronome { get; set; }
     public HashSet<string> Mods { get; } = new();
 
