@@ -1,14 +1,35 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Noctave</AssemblyName>
+    <RootNamespace>Noctave.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredCompilationQuickJitForLoops>true</TieredCompilationQuickJitForLoops>
+    <!-- The MonoGame content pipeline (HLSL compiler) only runs on Windows. -->
+    <MonoGamePlatform>Windows</MonoGamePlatform>
+  </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Noctave.Game\Noctave.Game.csproj" />
+    <ProjectReference Include="..\Noctave.UI\Noctave.UI.csproj" />
+    <ProjectReference Include="..\Noctave.Framework\Noctave.Framework.csproj" />
+    <ProjectReference Include="..\Noctave.Engine\Noctave.Engine.csproj" />
+    <ProjectReference Include="..\Noctave.Audio\Noctave.Audio.csproj" />
     <ProjectReference Include="..\Noctave.Platform\Noctave.Platform.csproj" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+  <!-- Compiles Shaders/SdfShape.fx into Content/SdfShape.xnb with the MonoGame Content Builder. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.4" />
+    <MonoGameContentReference Include="Content\Content.mgcb" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\assets\fonts\*.ttf;..\..\assets\fonts\OFL.txt" Link="assets\fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\songs\**\*.mid" Link="assets\songs\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

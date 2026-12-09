@@ -4,7 +4,9 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Noctave.App/Noctave.App.csproj" />
+    <Project Path="src/Noctave.Audio/Noctave.Audio.csproj" />
     <Project Path="src/Noctave.Engine/Noctave.Engine.csproj" />
+    <Project Path="src/Noctave.Framework/Noctave.Framework.csproj" />
     <Project Path="src/Noctave.Game/Noctave.Game.csproj" />
     <Project Path="src/Noctave.Platform/Noctave.Platform.csproj" />
     <Project Path="src/Noctave.UI/Noctave.UI.csproj" />

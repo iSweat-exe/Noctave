@@ -35,6 +35,10 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # MonoGame content builder (compiles the SDF shader)
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
       # Restore dependencies
       - name: Restore dependencies
         run: dotnet restore Noctave.slnx
