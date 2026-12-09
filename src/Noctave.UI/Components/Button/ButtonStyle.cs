@@ -18,6 +18,8 @@ public sealed class ButtonStyle
     public Color Band { get; set; } = Colors.TileShadow;
     public float BandHeight { get; set; } = 10;
     public Color Ink { get; set; } = Colors.Ink;
+    /// <summary>Icon colour when it differs from the label's.</summary>
+    public Color? IconInk { get; set; }
     public float Radius { get; set; }
     public float SkewDegrees { get; set; }
     public Color Border { get; set; } = Color.Transparent;

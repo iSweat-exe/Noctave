@@ -18,7 +18,8 @@ public sealed class SongsScreen : MenuScreen
     private readonly TextField _search;
     private readonly Slider _difficulty;
     private readonly Dropdown _sort, _level, _collection;
-    private readonly Button _favFilter;
+    private readonly Button _favFilter, _modesChip;
+    private readonly Dropdown _scope, _rankSort;
     private readonly ModesPanel _modes;
     private bool _onlyFavorites;
     private int _tab;
@@ -28,7 +29,7 @@ public sealed class SongsScreen : MenuScreen
 
     public SongsScreen(AppServices app) : base(app, "songs")
     {
-        _list = Root.Content.Add(new SongListView { Bounds = new RectF(955, 268, 965, 1080 - 268 - 80) });
+        _list = Root.Content.Add(new SongListView { Bounds = new RectF(955, 268, 955, 1000 - 268) });
         _list.IsFavorite = s => App.Settings.Favorites.Contains(s.Id);
         _list.Picked = s => App.SelectedSong = s;
         _list.Activated = s => Play();
@@ -36,7 +37,7 @@ public sealed class SongsScreen : MenuScreen
         _search = Root.Content.Add(new TextField
         {
             Placeholder = "Rechercher un morceau…", Size = 23, TrailingIcon = Icon.Search,
-            Bounds = new RectF(955 + 34, 72, 965 - 34 - 70, 72),
+            Bounds = new RectF(991, 72, 965 - 36 - 40, 40),
         });
         _search.Changed = _ => Refresh();
 
@@ -44,31 +45,46 @@ public sealed class SongsScreen : MenuScreen
         {
             Min = 0, Max = 5, Step = 0.5f, Value = 0, TrackHeight = 14, ShowFill = false,
             TrackGradient = new[] { Colors.Blue, Colors.Green, Colors.Yellow, Colors.Orange, Colors.Red, Colors.PurpleShadow },
-            Bounds = new RectF(955 + 200, 154, 410, 48),
+            Bounds = new RectF(1120, 154, 584, 48),
         });
         _difficulty.Changed = _ => Refresh();
 
         _favFilter = Root.Content.Add(new Button
         {
             Label = "Mes favoris", Icon = Icon.Heart,
-            Style = new ButtonStyle { Fill = Colors.Blue, Band = Colors.Alpha(Color.Black, 0.2f), BandHeight = 4, Ink = Colors.BlueInk, Radius = 14, LabelSize = 15, IconSize = 20, Gap = 8, Content = ButtonContent.Horizontal },
-            Bounds = new RectF(955 + 640, 154, 170, 48),
+            Style = new ButtonStyle { Fill = Colors.BlueLight, Band = Colors.Blue, BandHeight = 4, Ink = Colors.BlueInk, Radius = 14, LabelSize = 15, IconSize = 18, Gap = 8, Content = ButtonContent.Horizontal },
+            Bounds = new RectF(1751, 154, 145, 48),
             Clicked = () => { _onlyFavorites = !_onlyFavorites; Refresh(); },
         });
 
-        _sort = Root.Content.Add(new Dropdown { Compact = true, Label = "Trier", Options = SortNames, Bounds = new RectF(955, 214, 190, 48), ItemHeight = 46, PopupMinWidth = 170, Changed = (_, _) => Refresh() });
-        _level = Root.Content.Add(new Dropdown { Compact = true, Label = "Niveau", Options = new[] { "Tous", "Débutant", "Intermédiaire", "Avancé" }, Bounds = new RectF(955 + 202, 214, 200, 48), ItemHeight = 46, PopupMinWidth = 180, Changed = (_, _) => Refresh() });
+        _sort = Root.Content.Add(new Dropdown { Compact = true, Label = "Trier", Options = SortNames, Bounds = new RectF(955, 212, 208, 48), ItemHeight = 46, PopupMinWidth = 190, Changed = (_, _) => Refresh() });
+        _level = Root.Content.Add(new Dropdown { Compact = true, Label = "Niveau", Options = new[] { "Tous", "Débutant", "Intermédiaire", "Avancé" }, Bounds = new RectF(1175, 212, 230, 48), ItemHeight = 46, PopupMinWidth = 200, Changed = (_, _) => Refresh() });
         var colls = new List<string> { "Tous les morceaux" };
         colls.AddRange(App.Library.Songs.Select(s => s.Collection).Where(c => !string.IsNullOrEmpty(c)).Distinct());
-        _collection = Root.Content.Add(new Dropdown { Compact = true, Label = "Collection", Options = colls, Bounds = new RectF(955 + 414, 214, 250, 48), ItemHeight = 46, PopupMinWidth = 230, Changed = (_, _) => Refresh() });
+        _collection = Root.Content.Add(new Dropdown { Compact = true, Label = "Collection", Options = colls, Bounds = new RectF(1417, 212, 285, 48), ItemHeight = 46, PopupMinWidth = 260, Changed = (_, _) => Refresh() });
 
-        // Bottom action bar
-        float by = 1080 - 80 + 6;
-        Root.Content.Add(new Button { Label = "Retour", Icon = Icon.ChevronLeft, Style = ButtonStyle.Skewed(Colors.Tile, Colors.TileShadow, Colors.Ink), Bounds = new RectF(40, by, 220, 68), Clicked = () => Manager?.Pop() });
-        Root.Content.Add(new Button { Label = "Modes", Icon = Icon.Sliders, Style = ButtonStyle.Skewed(Colors.Blue, Colors.BlueShadow, Colors.BlueInk), Bounds = new RectF(280, by, 220, 68), Clicked = () => _modes!.Open() });
-        Root.Content.Add(new Button { Label = "Aléatoire", Icon = Icon.Dice, Style = ButtonStyle.Skewed(Colors.Purple, Colors.PurpleShadow, Colors.PurpleInk), Bounds = new RectF(520, by, 240, 68), Clicked = Random });
-        Root.Content.Add(new Button { Label = "Options", Icon = Icon.Gear, Style = ButtonStyle.Skewed(Colors.Tile, Colors.TileShadow, Colors.Ink), Bounds = new RectF(780, by, 220, 68), Clicked = () => Settings.Toggle(3) });
-        Root.Content.Add(new Button { Label = "Jouer", Icon = Icon.Play, Style = ButtonStyle.Skewed(Colors.Green, Colors.GreenShadow, Colors.OnGreenBright), Bounds = new RectF(1920 - 40 - 380, by, 380, 68), Clicked = Play });
+        // Classement tab: scope / sort selectors (visible on that tab only)
+        _scope = Root.Content.Add(new Dropdown { Compact = true, Label = "Portée", Options = new[] { "Mondial", "Amis", "Pays" }, Bounds = new RectF(307, 372, 209, 48), ItemHeight = 46, PopupMinWidth = 200, Visible = false });
+        _rankSort = Root.Content.Add(new Dropdown { Compact = true, Label = "Trier", Options = new[] { "Score", "Précision", "Date" }, Bounds = new RectF(526, 372, 184, 48), ItemHeight = 46, PopupMinWidth = 180, Visible = false });
+        _modesChip = Root.Content.Add(new Button
+        {
+            Label = "Modes : 0",
+            Style = new ButtonStyle { Fill = Colors.PanelRaised, Band = Colors.TileShadow, BandHeight = 4, Radius = 14, Border = Colors.Border, BorderWidth = 2, LabelSize = 15, Content = ButtonContent.Horizontal },
+            Bounds = new RectF(720, 372, 144, 48), Visible = false, Clicked = () => _modes!.Open(),
+        });
+
+        // Bottom bar: skewed purple "Retour", three dark tabs with coloured underline, big round "Jouer"
+        float by = 1002;
+        Root.Content.Add(new Button { Label = "Retour", Icon = Icon.ChevronLeft, Style = ButtonStyle.Skewed(Colors.Purple, Colors.PurpleShadow, Colors.PurpleInk), Bounds = new RectF(22, by, 290, 64), Clicked = () => Manager?.Pop() });
+        Root.Content.Add(BottomTab("Modes", Icon.Sliders, Colors.GreenBright, 376, () => _modes!.Open()));
+        Root.Content.Add(BottomTab("Aléatoire", Icon.Dice, Colors.Blue, 536, Random));
+        Root.Content.Add(BottomTab("Options", Icon.Gear, Colors.Purple, 696, () => Settings.Toggle(3)));
+        Root.Content.Add(new Button
+        {
+            Label = "Jouer", Icon = Icon.Play,
+            Style = new ButtonStyle { Fill = Colors.Green, Band = Colors.GreenShadow, BandHeight = 12, Radius = 105, Border = Color.White, BorderWidth = 8, Ink = Colors.OnGreenBright, LabelSize = 30, IconSize = 64, Gap = 6, Content = ButtonContent.Vertical },
+            Bounds = new RectF(1682, 846, 210, 210), Clicked = Play,
+        });
 
         _modes = new ModesPanel(app);
         AttachChrome();
@@ -78,6 +94,13 @@ public sealed class SongsScreen : MenuScreen
         _list.Selected = App.SelectedSong;
         _list.ScrollToSelected();
     }
+
+    private static Button BottomTab(string label, Icon icon, Color accent, float x, Action click) => new()
+    {
+        Label = label, Icon = icon,
+        Style = new ButtonStyle { Fill = Colors.PanelRaised, Band = accent, BandHeight = 8, Ink = Colors.Ink, IconInk = accent, Radius = 14, SkewDegrees = -10, LabelSize = 16, IconSize = 24, Gap = 6, Content = ButtonContent.Vertical },
+        Bounds = new RectF(x, 984, 150, 96), Clicked = click,
+    };
 
     public override void OnEnter()
     {
@@ -142,20 +165,41 @@ public sealed class SongsScreen : MenuScreen
             if (input.Pressed(Keys.Enter) && !typing) Play();
             if (input.Pressed(Keys.Tab)) _tab = 1 - _tab;
             // Heart click zone in the detail panel
-            if (input.LeftPressed && App.SelectedSong is { } sel && new RectF(24 + 130, 64 + 156, 120, 30).Contains(ctx.Mouse) && ctx.Hot is null or Panel)
+            if (input.LeftPressed && App.SelectedSong is { } sel && new RectF(147, 190, 120, 32).Contains(ctx.Mouse) && ctx.Hot is null or Panel)
                 ToggleFavorite(sel);
-            if (input.LeftPressed && new RectF(24, 372, 100, 48).Contains(ctx.Mouse)) _tab = 0;
-            if (input.LeftPressed && new RectF(24 + 100 + 20, 372, 130, 48).Contains(ctx.Mouse)) _tab = 1;
+            if (input.LeftPressed && new RectF(24, 372, 67, 48).Contains(ctx.Mouse)) _tab = 0;
+            if (input.LeftPressed && new RectF(111, 372, 104, 48).Contains(ctx.Mouse)) _tab = 1;
         }
+        _scope.Visible = _rankSort.Visible = _modesChip.Visible = _tab == 1;
+        _modesChip.Label = $"Modes : {App.Options.ActiveIds().Count()}";
         base.Update(ctx);
     }
 
+    // Decorative falling notes behind the screen (x, y, h, colour), all 64 px wide.
+    private static readonly (float x, float y, float h, Color c)[] Decor =
+    {
+        (120, 380, 190, Colors.NoteLeft), (300, 640, 90, Colors.NoteLeft), (470, 430, 120, Colors.Purple),
+        (640, 760, 150, Colors.GreenBright), (760, 330, 260, Colors.GreenBright), (910, 560, 100, Colors.Orange),
+        (60, 820, 110, Colors.NoteLeftSharp), (980, 90, 130, Colors.NoteLeft), (820, 840, 80, Colors.Yellow),
+        (380, 900, 130, Colors.GreenBright),
+    };
+
     public override void Draw(Renderer2D r, UIContext ctx)
     {
-        // Background: list column darker
         r.Rect(new RectF(0, 0, 1920, 1080), Colors.Background);
+        foreach (var d in Decor)
+            r.RoundRectBand(new RectF(d.x, d.y, 64, d.h), 18, d.c.Alpha(0.35f), Color.Black.Alpha(0.12f), 10);
         DrawDetail(r);
-        r.Rect(new RectF(0, 1080 - 80, 1920, 80), Colors.TopBar);
+
+        // Search field + difficulty strip (right column header)
+        DrawLeftRounded(r, new RectF(955, 72, 965, 72), 18, Colors.PanelRaised.Alpha(0.96f));
+        r.Text($"{_list.Items.Count} morceaux", new RectF(989, 115, 200, 22), 13, FontWeight.Black, Colors.Yellow, HAlign.Left, VAlign.Middle);
+        r.RoundRect(new RectF(955, 154, 784, 48), 14, Colors.TopBar);
+        r.Text("Difficulté min.", new RectF(971, 154, 150, 48), 14, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
+        r.Text(_difficulty.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ','), new RectF(1081, 154, 40, 48), 14, FontWeight.Black, Colors.BlueLight, HAlign.Left, VAlign.Middle);
+        r.Text("∞", new RectF(1706, 154, 24, 48), 20, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+
+        r.Rect(new RectF(0, 1000, 1920, 80), Colors.TopBar);
         base.Draw(r, ctx);
         if (ToastText.Length > 0 && ToastAlpha > 0)
         {
@@ -163,6 +207,13 @@ public sealed class SongsScreen : MenuScreen
             r.Text(ToastText, new RectF(0, 960, 1920, 40), 22, FontWeight.ExtraBold, Colors.Ink, HAlign.Center, VAlign.Middle);
             r.PopOpacity();
         }
+    }
+
+    private static void DrawLeftRounded(Renderer2D r, RectF box, float radius, Color fill)
+    {
+        r.PushClip(box);
+        r.RoundRect(new RectF(box.X, box.Y, box.W + radius * 2, box.H), radius, fill);
+        r.PopClip();
     }
 
     private void DrawDetail(Renderer2D r)
@@ -176,9 +227,8 @@ public sealed class SongsScreen : MenuScreen
         r.Polygon(poly, Colors.PanelDeep.Alpha(0.93f));
 
         // Tabs
-        DrawTab(r, "Détails", new RectF(24, 372, 100, 48), _tab == 0);
-        DrawTab(r, "Classement", new RectF(24 + 100 + 20, 372, 130, 48), _tab == 1);
-        r.Text($"Modes : {App.Options.Summary()}", new RectF(24 + 900 - 420, 372, 420, 48), 15, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Right, VAlign.Middle, true);
+        DrawTab(r, "Détails", new RectF(24, 372, 67, 48), _tab == 0);
+        DrawTab(r, "Classement", new RectF(111, 372, 104, 48), _tab == 1);
 
         if (song is null)
         {
@@ -186,31 +236,31 @@ public sealed class SongsScreen : MenuScreen
             return;
         }
         var tone = ColorUtil.FromArgb(SongInfo.ToneFor(song.Stars));
-        float x = 24, y = 64 + 16;
-        string badge = song.Level.ToUpperInvariant();
+        float x = 24, y = 80;
+        string badge = (string.IsNullOrEmpty(song.Collection) ? song.Level : song.Collection).ToUpperInvariant();
         float bw = r.MeasureText(badge, 13, FontWeight.Black) + 24;
-        r.RoundRect(new RectF(x, y, bw, 24), 12, Color.Black);
-        r.Text(badge, new RectF(x, y, bw, 24), 13, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
-        r.Text(song.Title, new RectF(x, y + 34, 800, 46), 40, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle, true);
-        r.Text(song.By, new RectF(x, y + 80, 800, 26), 19, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle, true);
+        r.RoundRect(new RectF(x, y, bw, 22), 11, Color.Black);
+        r.Text(badge, new RectF(x, y, bw, 22), 13, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+        r.Text(song.Title, new RectF(x, 108, 800, 54), 40, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle, true);
+        r.Text(song.By, new RectF(x, 158, 800, 26), 19, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle, true);
 
-        float sy = y + 124;
+        float sy = 195;
         int plays = App.Settings.PlayCounts.GetValueOrDefault(song.Id);
         bool fav = App.Settings.Favorites.Contains(song.Id);
-        Stat(r, Icon.Play, plays.ToString(), x, sy, Colors.Ink);
-        Stat(r, Icon.Heart, fav ? "Favori" : "Ajouter", x + 130, sy, fav ? Colors.RedSoft : Colors.Ink);
-        Stat(r, Icon.Clock, song.FormatDuration(), x + 270, sy, Colors.Ink);
-        Stat(r, Icon.Note, $"{song.Bpm} BPM", x + 390, sy, Colors.Ink);
+        Stat(r, Icon.Play, plays == 1 ? "1 partie" : $"{plays} partie", x, sy, Colors.Ink);
+        Stat(r, Icon.Heart, fav ? "Favori" : "Ajouter", x + 122, sy, fav ? Colors.RedSoft : Colors.Ink);
+        Stat(r, Icon.Clock, song.FormatDuration(), x + 244, sy, Colors.Ink);
+        Stat(r, Icon.Note, $"{song.Bpm} BPM", x + 339, sy, Colors.Ink);
 
-        float py = sy + 36;
-        var pill = new RectF(x, py, 96, 28);
-        r.RoundRect(pill, 14, tone);
-        Icons.Draw(r, Icon.Star, pill.X + 12, pill.CenterY - 8, 16, Colors.PanelDeep);
-        r.Text(song.Stars.ToString("0.0"), new RectF(pill.X + 34, pill.Y, 60, pill.H), 17, FontWeight.Black, Colors.PanelDeep, HAlign.Left, VAlign.Middle);
-        r.Text(song.Level, new RectF(x + 112, py, 200, 28), 17, FontWeight.Black, tone, HAlign.Left, VAlign.Middle);
-        r.Text($"{song.Bars} mesures", new RectF(x + 300, py, 200, 28), 17, FontWeight.Black, Colors.InkMuted, HAlign.Left, VAlign.Middle);
+        float py = 228;
+        var pill = new RectF(x, py, 71, 29);
+        r.RoundRect(pill, 14.5f, tone);
+        Icons.Draw(r, Icon.Star, pill.X + 10, pill.CenterY - 8, 16, Colors.PanelDeep);
+        r.Text(song.Stars.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ','), new RectF(pill.X + 34, pill.Y, 36, pill.H), 17, FontWeight.Black, Colors.PanelDeep, HAlign.Left, VAlign.Middle);
+        r.Text(song.Level, new RectF(107, py, 200, 29), 17, FontWeight.Black, tone, HAlign.Left, VAlign.Middle);
+        r.Text($"{song.Bars} mesures", new RectF(197, py, 200, 29), 17, FontWeight.Black, Colors.InkMuted, HAlign.Left, VAlign.Middle);
 
-        float my = py + 40;
+        float my = 269;
         var metrics = new (string name, float v, Color c, string txt)[]
         {
             ("Notes", song.Notes / 2100f, Colors.Blue, song.Notes.ToString()),
@@ -226,21 +276,23 @@ public sealed class SongsScreen : MenuScreen
         {
             if (i == 4) mx += 40;
             var m = metrics[i];
-            r.RoundRect(new RectF(mx, my, 86, 5), 3, Colors.Track);
-            r.RoundRect(new RectF(mx, my, MathF.Max(5, 86 * Math.Clamp(m.v, 0.02f, 1)), 5), 3, m.c);
-            r.Text(m.name, new RectF(mx, my + 8, 100, 20), 14, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
-            r.Text(m.txt, new RectF(mx, my + 28, 100, 24), 17, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
+            r.RoundRect(new RectF(mx, my, 86, 5), 2.5f, Colors.Track);
+            r.RoundRect(new RectF(mx, my, MathF.Max(5, 86 * Math.Clamp(m.v, 0.02f, 1)), 5), 2.5f, Colors.GreenBright);
+            r.Text(m.name, new RectF(mx, my + 13, 100, 19), 14, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
+            r.Text(m.txt, new RectF(mx, my + 32, 100, 23), 17, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
             mx += 96;
         }
 
         if (_tab == 1)
         {
-            var box = new RectF(24, 440, 760, 200);
-            r.RoundRect(box, 18, Colors.HudPanel.Alpha(0.94f), Colors.Border, 2);
-            r.Text("Classement", new RectF(box.X + 24, box.Y + 16, 400, 30), 22, FontWeight.Black, Colors.Ink, HAlign.Left, VAlign.Middle);
-            int best = App.Settings.BestScores.GetValueOrDefault(song.Id);
-            r.Text(best > 0 ? $"Ton meilleur score : {best:N0}".Replace(',', ' ') : "Aucun score enregistré sur ce morceau.", new RectF(box.X + 24, box.Y + 60, 700, 30), 17, FontWeight.ExtraBold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
-            r.Text("Le classement en ligne arrive dans une prochaine version.", new RectF(box.X + 24, box.Y + 100, 700, 30), 16, FontWeight.Bold, Colors.InkMuted, HAlign.Left, VAlign.Middle);
+            // Empty leaderboard: info bubble + message, centred in the left column.
+            const string msg = "Aucun score pour ce morceau pour le moment.";
+            float mw = r.MeasureText(msg, 22, FontWeight.ExtraBold);
+            float cx = 24 + 820 / 2f;
+            float left = cx - (mw + 46) / 2;
+            r.Circle(left + 14, 647, 14, Colors.Ink);
+            r.Text("!", new RectF(left, 633, 28, 28), 20, FontWeight.Black, Colors.Background, HAlign.Center, VAlign.Middle);
+            r.Text(msg, new RectF(left + 46, 632, mw + 4, 30), 22, FontWeight.ExtraBold, Colors.Ink, HAlign.Left, VAlign.Middle);
         }
         else
         {
@@ -269,12 +321,12 @@ public sealed class SongsScreen : MenuScreen
     private static void DrawTab(Renderer2D r, string text, RectF box, bool on)
     {
         r.Text(text, box, 17, FontWeight.Black, on ? Colors.Ink : Colors.InkMuted, HAlign.Center, VAlign.Middle);
-        if (on) r.Rect(new RectF(box.X, box.Bottom - 4, box.W, 4), Colors.Blue);
+        if (on) r.RoundRect(new RectF(box.X, box.Bottom - 4, box.W, 4), 2, Colors.Blue);
     }
 
     private static void Stat(Renderer2D r, Icon icon, string text, float x, float y, Color c)
     {
-        Icons.Draw(r, icon, x, y + 3, 22, c);
-        r.Text(text, new RectF(x + 30, y, 100, 28), 17, FontWeight.Black, c, HAlign.Left, VAlign.Middle);
+        Icons.Draw(r, icon, x + 2, y + 1, 20, c);
+        r.Text(text, new RectF(x + 28, y, 110, 23), 17, FontWeight.Black, c, HAlign.Left, VAlign.Middle);
     }
 }

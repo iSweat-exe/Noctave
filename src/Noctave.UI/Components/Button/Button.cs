@@ -93,7 +93,7 @@ public class Button : UIElement
             float y = area.Y + (area.H - total) * 0.5f;
             if (Icon is { } icon)
             {
-                Icons.Draw(r, icon, area.CenterX - s.IconSize / 2, y, s.IconSize, ink);
+                Icons.Draw(r, icon, area.CenterX - s.IconSize / 2, y, s.IconSize, s.IconInk ?? ink);
                 y += iconH + s.Gap;
             }
             r.Text(Label, new RectF(area.X, y, area.W, labelH), s.LabelSize, FontWeight.Black, ink, HAlign.Center, VAlign.Top);
@@ -108,7 +108,7 @@ public class Button : UIElement
             float x = area.X + (area.W - total) * 0.5f;
             if (Icon is { } icon)
             {
-                Icons.Draw(r, icon, x, area.CenterY - s.IconSize / 2 - s.BandHeight * 0.0f, s.IconSize, ink);
+                Icons.Draw(r, icon, x, area.CenterY - s.IconSize / 2 - s.BandHeight * 0.0f, s.IconSize, s.IconInk ?? ink);
                 x += iconW + s.Gap;
             }
             if (labelW > 0)
