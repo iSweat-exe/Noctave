@@ -22,6 +22,10 @@ public sealed class Dropdown : UIElement
     public int SelectedIndex { get; set; }
     public Action<int, string>? Changed { get; set; }
     public bool IsOpen => _popup is not null;
+    /// <summary>Compact "chip + value" style used by the song filters (48 px high).</summary>
+    public bool Compact { get; set; }
+    public float ItemHeight { get; set; }
+    public float PopupMinWidth { get; set; }
     public override bool Interactive => true;
 
     public Dropdown() => Bounds = new RectF(0, 0, 486, 64);
@@ -70,6 +74,7 @@ public sealed class Dropdown : UIElement
     public override void Draw(Renderer2D r, UIContext ctx)
     {
         bool open = IsOpen;
+        if (Compact) { DrawCompact(r, open); return; }
         var border = open ? Colors.Blue : Color.Lerp(Colors.Border, Colors.InkMuted, _hover.Value * 0.6f);
         var shadow = open ? Colors.BlueShadow : Colors.TileShadow;
         r.RoundRect(new RectF(Rect.X, Rect.Y + 4, Rect.W, Rect.H - 4), 14, shadow);
@@ -82,6 +87,23 @@ public sealed class Dropdown : UIElement
         var chip = new RectF(Rect.Right - 12 - 36, midY - 18, 36, 36);
         r.RoundRect(chip, 10, open ? Colors.Blue : Colors.Panel);
         Icons.Draw(r, open ? Icon.ChevronUp : Icon.ChevronDown, chip.X + 8, chip.Y + 8, 20, open ? Colors.BlueInk : Colors.Ink);
+    }
+
+    private void DrawCompact(Renderer2D r, bool open)
+    {
+        var border = open ? Colors.Blue : Color.Lerp(Colors.Border, Colors.InkMuted, _hover.Value * 0.6f);
+        var shadow = open ? Colors.BlueShadow : Colors.TileShadow;
+        var body = new RectF(Rect.X, Rect.Y, Rect.W, Rect.H - 4);
+        r.RoundRect(new RectF(Rect.X, Rect.Y + 4, Rect.W, Rect.H - 4), 14, shadow);
+        r.RoundRect(body, 14, Colors.TopBar);
+        float chipW = r.MeasureText(Label, 14, FontWeight.Black) + 24;
+        r.PushClip(new RectF(body.X, body.Y, chipW, body.H));
+        r.RoundRect(body, 14, Colors.PanelRaised);
+        r.PopClip();
+        r.RoundRect(body, 14, Color.Transparent, border, 2);
+        r.Text(Label, new RectF(body.X, body.Y, chipW, body.H), 14, FontWeight.Black, Colors.Ink, HAlign.Center, VAlign.Middle);
+        r.Text(SelectedText, new RectF(body.X + chipW + 12, body.Y, body.W - chipW - 44, body.H), 15, FontWeight.ExtraBold, Colors.Ink, HAlign.Left, VAlign.Middle, true);
+        Icons.Draw(r, open ? Icon.ChevronUp : Icon.ChevronDown, body.Right - 28, body.CenterY - 8, 16, Colors.Ink);
     }
 
     private sealed class Popup : UIContainer
@@ -104,7 +126,7 @@ public sealed class Dropdown : UIElement
             float h = list.DesiredHeight;
             float y = f.Bottom + 10;
             if (y + h > Renderer2D.DesignHeight - 8) y = MathF.Max(8, f.Y - 10 - h);
-            list.Bounds = new RectF(f.X, y, f.W, h);
+            list.Bounds = new RectF(f.X, y, MathF.Max(f.W, _owner.PopupMinWidth), h);
             base.Update(ctx);
         }
     }
@@ -125,7 +147,7 @@ public sealed class Dropdown : UIElement
         public OptionList(Dropdown owner) { _owner = owner; _open.AnimateTo(1, 0.12f); }
         public override bool Interactive => true;
 
-        private float ItemH => _owner.Descriptions is null ? 52 : 64;
+        private float ItemH => _owner.ItemHeight > 0 ? _owner.ItemHeight : _owner.Descriptions is null ? 52 : 64;
         public float DesiredHeight => 16 + _owner.Options.Count * ItemH + Math.Max(0, _owner.Options.Count - 1) * 4;
 
         private int IndexAt(float y)

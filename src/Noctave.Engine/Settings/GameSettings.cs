@@ -43,6 +43,11 @@ public sealed class GameSettings
 
     public string CurrentSkin { get; set; } = "default";
 
+    // Library
+    public List<string> Favorites { get; set; } = new();
+    public Dictionary<string, int> PlayCounts { get; set; } = new();
+    public Dictionary<string, int> BestScores { get; set; } = new();
+
     public static GameSettings Load() => JsonStore.Load<GameSettings>(AppPaths.Settings) ?? new GameSettings();
 
     public void Save() => JsonStore.Save(AppPaths.Settings, this);
